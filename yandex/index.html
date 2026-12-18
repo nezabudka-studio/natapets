@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>NaTa · Яндекс ID</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#FBF8F5;color:#3B3A47;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}a{color:#4C8B76;font-weight:700}</style></head>
+<body><div><p id="t">Возвращаемся в NaTa…</p><p><a id="l" href="/app/" style="display:none">Открыть NaTa</a></p></div>
+<script>
+// Yandex ID returns here. Phone app logins (state "app.…") go back to the app, website logins to /app/.
+var q = new URLSearchParams(location.search);
+var code = q.get('code') || '', state = q.get('state') || '', dev = q.get('device_id') || '';
+var err = q.get('error_description') || q.get('error') || '';
+var target;
+if (state.indexOf('app.') === 0) {
+  target = 'nata://yandex-callback?' + new URLSearchParams({code: code, state: state, error: err}).toString();
+} else {
+  target = '/app/?' + new URLSearchParams({ya_code: code, ya_state: state}).toString();
+}
+var l = document.getElementById('l'); l.href = target;
+setTimeout(function(){ l.style.display = 'inline'; document.getElementById('t').textContent = 'Если NaTa не открылась сама, нажмите:'; }, 1500);
+location.replace(target);
+</script></body></html>
