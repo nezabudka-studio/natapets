@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /vk/
+Disallow: /yandex/
+
+Sitemap: https://natapets.com/sitemap.xml
