@@ -20,6 +20,10 @@ textarea,input{width:100%;border:1px solid #E4DED8;border-radius:12px;padding:11
 <footer>© Nezabudka · <a href="/privacy.html">Privacy</a></footer>
 </main><script>
 const SB='https://sjdoweslsnryzzjcqmjf.supabase.co',KEY='sb_publishable_ztj8ThWD7U-Jvx1khLbdNg_ZgmKH8zc';
+// В России соединения с Supabase обрываются, поэтому там идём через посредника (как в приложении, src/lib/route.ts).
+const PX="https://d5d6bof6kai173s915jb.c9rejyzt.apigw.yandexcloud.net";
+const RZ=/^(Europe\/(Moscow|Kaliningrad|Samara|Saratov|Volgograd|Astrakhan|Ulyanovsk|Kirov|Simferopol)|W-SU|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr))$/;
+let base=SB;try{if(RZ.test(Intl.DateTimeFormat().resolvedOptions().timeZone||""))base=PX;}catch(e){}
 const RU=/^(ru|uk|be|kk|ky|uz|tg|hy|az)/i.test(navigator.language||'');
 const T=RU?{lost:'🔴 Я ПОТЕРЯЛСЯ',dog:'Собака',cat:'Кошка',other:'Питомец',found:'Я нашёл этого питомца',
  intro:'Спасибо, что отсканировали! Хозяин получит уведомление. Ваш номер и почта не публикуются — их увидит только хозяин, если вы их укажете.',
@@ -35,14 +39,14 @@ const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notFound(){document.title='404 · NaTa';app.innerHTML=`<h1>${T.nf}</h1><p class="muted">${T.nfText}</p><p><a href="/">${T.home}</a></p>`;}
 const code=location.pathname.replace(/^\/+|\/+$/g,'').toLowerCase();
-async function rpc(fn,body){const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json();}
+async function rpc(fn,body){const r=await fetch(`${base}/rest/v1/rpc/${fn}`,{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined,method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json();}
 async function main(){
  if(!/^[a-z0-9]{7}$/.test(code)){notFound();return;}
- let pet; try{pet=await rpc('tag_public',{p_code:code});}catch(e){pet=null;}
+ let pet; try{pet=await rpc('tag_public',{p_code:code});}catch(e){base=base===SB?PX:SB;try{pet=await rpc('tag_public',{p_code:code});}catch(e2){pet=null;}}
  if(!pet){notFound();return;}
  document.title=pet.name+' · NaTa';
  app.innerHTML=`${pet.lost?`<div class="lost">${T.lost}</div>`:''}
- ${pet.photo?`<img class="photo" src="${esc(pet.photo)}" alt="">`:''}
+ ${pet.photo?`<img class="photo" src="${esc(String(pet.photo).replace(SB,base))}" alt="">`:''}
  <h1>${esc(pet.name)}</h1><div class="muted">${T[pet.species]||T.other}</div>
  ${pet.note?`<div class="note">${esc(pet.note)}</div>`:''}
  <div class="card" id="form"><b>${T.found}</b><p class="muted">${T.intro}</p>
